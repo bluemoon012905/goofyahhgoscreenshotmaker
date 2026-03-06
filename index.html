@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go Position Command Builder</title>
+  <style>
+    :root {
+      --bg: #f3efe5;
+      --card: #fffaf0;
+      --ink: #2f2515;
+      --muted: #6a5d49;
+      --accent: #b36a1f;
+      --line: #d7c8ad;
+      --mono-bg: #f4ebdc;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 15%, #fff4de 0%, #f3efe5 40%),
+        radial-gradient(circle at 90% 85%, #ead8ba 0%, #f3efe5 45%);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 24px auto;
+      padding: 0 16px 32px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      letter-spacing: 0.02em;
+    }
+
+    .sub {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 4px 14px rgba(80, 60, 30, 0.08);
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin: 8px 0 4px;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .check input {
+      width: auto;
+      margin: 0;
+    }
+
+    .command {
+      margin-top: 14px;
+      background: var(--mono-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .command h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: 1px solid #9d5812;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .note {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Go Position Command Builder</h1>
+    <p class="sub">Set options, then copy the generated command and run it in your terminal.</p>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Dataset</h2>
+        <label for="cases">Cases</label>
+        <input id="cases" type="number" min="1" value="100" />
+
+        <label for="outputDir">Output Directory</label>
+        <input id="outputDir" type="text" value="generated_positions" />
+
+        <label for="startIndex">Start Index</label>
+        <input id="startIndex" type="number" min="0" value="1" />
+
+        <label for="boardSize">Board Size</label>
+        <input id="boardSize" type="number" min="2" max="26" value="19" />
+
+        <label for="minStones">Min Stones</label>
+        <input id="minStones" type="number" min="0" value="30" />
+
+        <label for="maxStones">Max Stones</label>
+        <input id="maxStones" type="number" min="0" value="180" />
+
+        <label for="blackRatio">Black Ratio (0 to 1)</label>
+        <input id="blackRatio" type="number" min="0" max="1" step="0.01" value="0.5" />
+
+        <label for="seed">Seed (optional)</label>
+        <input id="seed" type="number" placeholder="leave empty for random" />
+      </section>
+
+      <section class="card">
+        <h2>Render + Files</h2>
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="classic">classic</option>
+          <option value="slate">slate</option>
+          <option value="night">night</option>
+          <option value="mint">mint</option>
+        </select>
+
+        <label for="imageFormat">Image Format</label>
+        <select id="imageFormat">
+          <option value="png">png</option>
+          <option value="jpeg">jpeg</option>
+          <option value="webp">webp</option>
+        </select>
+
+        <label for="quality">Quality (jpeg/webp)</label>
+        <input id="quality" type="number" min="1" max="100" value="95" />
+
+        <label for="pngCompress">PNG Compress Level</label>
+        <input id="pngCompress" type="number" min="0" max="9" value="3" />
+
+        <label for="cellSize">Cell Size</label>
+        <input id="cellSize" type="number" min="8" value="48" />
+
+        <label for="margin">Margin</label>
+        <input id="margin" type="number" min="0" value="54" />
+
+        <label for="lineWidth">Line Width</label>
+        <input id="lineWidth" type="number" min="1" value="2" />
+
+        <label for="hoshiRadius">Hoshi Radius</label>
+        <input id="hoshiRadius" type="number" min="1" value="4" />
+
+        <label for="stonePadding">Stone Padding</label>
+        <input id="stonePadding" type="number" min="0" max="0.49" step="0.01" value="0.09" />
+
+        <label for="supersample">Supersample</label>
+        <input id="supersample" type="number" min="1" value="2" />
+
+        <label for="imageName">Image Name Stem</label>
+        <input id="imageName" type="text" value="position" />
+
+        <label for="sgfName">SGF Name Stem</label>
+        <input id="sgfName" type="text" value="position" />
+
+        <label class="check">
+          <input id="showCoordinates" type="checkbox" />
+          Show Coordinates
+        </label>
+      </section>
+    </div>
+
+    <section class="command">
+      <h2>Generated Command</h2>
+      <pre id="commandText"></pre>
+      <div class="actions">
+        <button id="copyBtn" type="button">Copy Command</button>
+        <button id="resetBtn" type="button" class="secondary">Reset Defaults</button>
+      </div>
+      <div class="note">Run from this project folder: <code>python3 generate_go_positions.py ...</code></div>
+    </section>
+  </div>
+
+  <script>
+    const defaults = {
+      cases: 100,
+      outputDir: "generated_positions",
+      startIndex: 1,
+      boardSize: 19,
+      minStones: 30,
+      maxStones: 180,
+      blackRatio: 0.5,
+      seed: "",
+      theme: "classic",
+      imageFormat: "png",
+      quality: 95,
+      pngCompress: 3,
+      cellSize: 48,
+      margin: 54,
+      lineWidth: 2,
+      hoshiRadius: 4,
+      stonePadding: 0.09,
+      supersample: 2,
+      imageName: "position",
+      sgfName: "position",
+      showCoordinates: false,
+    };
+
+    const ids = Object.keys(defaults);
+    const commandText = document.getElementById("commandText");
+
+    const shellEscape = (value) => {
+      if (value === "") return "''";
+      if (/^[A-Za-z0-9_./:-]+$/.test(value)) return value;
+      return `'${String(value).replace(/'/g, `'"'"'`)}'`;
+    };
+
+    const getVal = (id) => {
+      const el = document.getElementById(id);
+      if (el.type === "checkbox") return el.checked;
+      return el.value;
+    };
+
+    const setVal = (id, value) => {
+      const el = document.getElementById(id);
+      if (el.type === "checkbox") el.checked = Boolean(value);
+      else el.value = value;
+    };
+
+    const pushArg = (args, flag, value, defaultValue, always = false) => {
+      if (always || String(value) !== String(defaultValue)) {
+        args.push(flag, String(value));
+      }
+    };
+
+    const buildCommand = () => {
+      const v = {};
+      ids.forEach((id) => (v[id] = getVal(id)));
+
+      const args = ["python3", "generate_go_positions.py"];
+
+      pushArg(args, "--cases", v.cases, defaults.cases, true);
+      pushArg(args, "--output-dir", v.outputDir, defaults.outputDir);
+      pushArg(args, "--start-index", v.startIndex, defaults.startIndex);
+      pushArg(args, "--board-size", v.boardSize, defaults.boardSize);
+      pushArg(args, "--min-stones", v.minStones, defaults.minStones);
+      pushArg(args, "--max-stones", v.maxStones, defaults.maxStones);
+      pushArg(args, "--black-ratio", v.blackRatio, defaults.blackRatio);
+      if (String(v.seed).trim() !== "") pushArg(args, "--seed", v.seed, defaults.seed, true);
+
+      pushArg(args, "--theme", v.theme, defaults.theme);
+      if (v.showCoordinates) args.push("--show-coordinates");
+
+      pushArg(args, "--cell-size", v.cellSize, defaults.cellSize);
+      pushArg(args, "--margin", v.margin, defaults.margin);
+      pushArg(args, "--line-width", v.lineWidth, defaults.lineWidth);
+      pushArg(args, "--hoshi-radius", v.hoshiRadius, defaults.hoshiRadius);
+      pushArg(args, "--stone-padding", v.stonePadding, defaults.stonePadding);
+      pushArg(args, "--supersample", v.supersample, defaults.supersample);
+
+      pushArg(args, "--image-format", v.imageFormat, defaults.imageFormat);
+      pushArg(args, "--quality", v.quality, defaults.quality);
+      pushArg(args, "--png-compress-level", v.pngCompress, defaults.pngCompress);
+      pushArg(args, "--image-name", v.imageName, defaults.imageName);
+      pushArg(args, "--sgf-name", v.sgfName, defaults.sgfName);
+
+      const escaped = args.map(shellEscape).join(" ");
+      commandText.textContent = escaped;
+    };
+
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", buildCommand);
+      el.addEventListener("change", buildCommand);
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const cmd = commandText.textContent;
+      try {
+        await navigator.clipboard.writeText(cmd);
+        const btn = document.getElementById("copyBtn");
+        const old = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => (btn.textContent = old), 1200);
+      } catch (err) {
+        alert("Clipboard write failed. Copy manually from the command box.");
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      ids.forEach((id) => setVal(id, defaults[id]));
+      buildCommand();
+    });
+
+    buildCommand();
+  </script>
+</body>
+</html>
